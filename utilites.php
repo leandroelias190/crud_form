@@ -24,13 +24,38 @@
 
             $statement = conexao();
             $cadastro = $statement->prepare("INSERT into usuarios(nome, telefone, cpf, email) VALUES(?,?,?,?)");
+            $cpf = $_POST['cpf'] ?? '';
+            $cpfSomenteNumeros = preg_replace('/\D/', '', $cpf);
+
+            if (strlen($cpfSomenteNumeros) !== 11)
+            {
+                return [
+                    'sucesso' => true,
+                    'mensagem' => "CPF inválido. Deve conter exatamente 11 números."
+                ];
+                exit;
+            }
+
             $cadastro->execute([$nome, $telefone, $cpf, $email]);
-            return ['sucesso'=> true,
-                    'mensagem'=> 'Usuário cadastrado com sucesso!'];
+            return [
+                    'sucesso'=> true,
+                    'mensagem'=> 'Usuário cadastrado com sucesso.'
+                   ];
         } catch (PDOException $e) {
-            return ['sucesso'=>false,
-                    'mensagem'=>'Erro ao cadastrar o usuário'];
-        }
+
+            if ($e -> getCode() == 23000) {
+                return [
+                    'sucesso'=>false,
+                    'mensagem'=>'Este CPF já está cadastrado.'
+                ];
+            
+            } else {
+                return [
+                    'sucesso' => false,
+                    'mensagem' => 'Erro ao cadastrar o usuário.'
+                ];
+            }
+        }   
         
     }
 
@@ -50,7 +75,7 @@
             } else {
                 return [
                     'sucesso' => false,
-                    'erro' => 'Não há usuários cadastrados!'
+                    'erro' => 'Não há usuários cadastrados.'
                 ];
             }
             
@@ -69,9 +94,15 @@
             $conexao = conexao();
             $statement = $conexao->prepare("UPDATE usuarios SET nome= ?, telefone = ?, cpf = ?, email = ? WHERE id = ?");
             $statement->execute([$nome, $telefone, $cpf, $email, $id]);
-            return 'Usuário atualizado com sucesso!';
+            return [
+                'sucesso' => true,
+                'mensagem' => 'Dados atualizados com sucesso.'
+            ];
         } catch (PDOException $e) {
-            return 'Erro ao atualizar: '.$e->getMessage();
+            return [
+                'sucesso' => false,
+                'msg: '.$e->getMessage()
+            ];
         }
   
     }
@@ -90,7 +121,7 @@
             } else {
                 return [
                     'sucesso' => false,
-                    'mensagem' => 'Usuário não localizado no banco de dados!'
+                    'mensagem' => 'Usuário não localizado no banco de dados.'
                 ];
             }
             
@@ -108,7 +139,14 @@
             $conexao = conexao();
             $statement = $conexao->prepare('DELETE FROM usuarios WHERE id = ? ');
             $statement->execute([$id]);
+            return [
+                'sucesso' => true,
+                'mensagem' => 'Dados excluídos com sucesso'
+            ];
         } catch (PDOException $e) {
-            return 'Erro ao deletar:' .$e->getMessage();
+            return [
+                'sucesso' => false,
+                'mensagem' => 'Erro ao deletar:' .$e->getMessage()
+            ];
         }
     }

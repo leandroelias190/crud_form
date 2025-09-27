@@ -1,37 +1,40 @@
 <?php
-  require "utilites.php";
-  if (isset($_GET['id_editar'])) 
-  {
-        $id = $_GET['id_editar'] ?? '';
-        $dados = busqueUsuario($id);
+$msg = '';
+$tipo = '';
+
+require "utilites.php";
+if (isset($_GET['id_editar'])) {
+  $id = $_GET['id_editar'] ?? '';
+  $dados = busqueUsuario($id);
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+  if (!empty($_POST['id'])) {
+    // Edição
+    $id_up = $_POST['id'] ?? '';
+    $nome = $_POST['nome'] ?? '';
+    $telefone = $_POST['telefone'] ?? '';
+    $cpf = $_POST['cpf'] ?? '';
+    $email = $_POST['email'] ?? '';
+    $cadastro = editeUsuario($id_up, $nome, $telefone, $cpf, $email);
+  } else {
+    // Cadastro
+    $nome = $_POST['nome'] ?? '';
+    $telefone = $_POST['telefone'] ?? '';
+    $cpf = $_POST['cpf'] ?? '';
+    $email = $_POST['email'] ?? '';
+
+    $cadastro = cadastre($nome, $telefone, $cpf, $email);
   }
-  
-  if ($_SERVER['REQUEST_METHOD'] === 'POST') 
-  {
-    
-    if (!empty($_POST['id'])) 
-    {
-      $id_up = $_POST['id'] ?? '';
-      $nome = $_POST['nome'] ??'';
-      $telefone = $_POST['telefone'] ??'';
-      $cpf = $_POST['cpf'] ??'';
-      $email = $_POST['email'] ??'';
-      $cadastro = editeUsuario($id_up, $nome, $telefone, $cpf, $email);
-    } else {
-      $nome = $_POST['nome'] ?? '';
-      $telefone = $_POST['telefone'] ?? '' ;
-      $cpf = $_POST['cpf'] ?? '';
-      $email = $_POST['email'] ?? '';
-  
-      $cadastro = cadastre($nome, $telefone, $cpf, $email);
-    }
-  }
+}
 
 
 ?>
 
 <!DOCTYPE html>
 <html lang="pt-br">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -39,11 +42,20 @@
   <!-- Bootstrap CSS -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
+
 <body class="bg-light">
 
   <div class="container mt-5">
     <div class="row justify-content-center">
       <div class="col-md-6">
+
+        <?php if (isset($cadastro)): ?>
+          <div class="alert <?= $cadastro['sucesso'] ? 'alert-success' : 'alert-danger' ?> alert-dismissible fade show" role="alert">
+            <?= $cadastro['mensagem'] ?>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        <?php endif; ?>
+
 
         <div class="card shadow">
           <div class="card-header bg-primary text-white">
@@ -79,7 +91,7 @@
 
               <!-- Botão -->
               <div class="d-grid">
-                <button type="submit" class="btn btn-success" name="cadastrar"><?= isset($_GET['id_editar']) ? 'Atualizar' : 'Cadastrar'?></button>
+                <button type="submit" class="btn btn-success" name="cadastrar"><?= isset($_GET['id_editar']) ? 'Atualizar' : 'Cadastrar' ?></button>
               </div>
 
             </form>
@@ -98,4 +110,5 @@
   <!-- Bootstrap JS (opcional, se precisar de validações ou componentes dinâmicos) -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
+
 </html>

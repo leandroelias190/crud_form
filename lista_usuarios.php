@@ -1,17 +1,15 @@
 <?php
-  require "utilites.php";
-  $resultados = listeUsuarios();
-  if (isset($_GET['id_excluir'])) 
-  {
-    $id = $_GET['id_excluir'];
-    excluirUsuario($id);
-    header('location:lista_usuarios.php');
-    exit;
-  } 
+require "utilites.php";
+$resultados = listeUsuarios();
+if (isset($_GET['id_excluir'])) {
+  $id = $_GET['id_excluir'];
+  $exclusao = excluirUsuario($id);
+}
 ?>
 
 <!DOCTYPE html>
 <html lang="pt-br">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -19,11 +17,18 @@
   <!-- Bootstrap CSS -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
+
 <body class="bg-light">
 
   <div class="container mt-5">
     <div class="row justify-content-center">
       <div class="col-md-10">
+        <?php if (isset($exclusao)): ?>
+          <div class="alert <?= $exclusao['sucesso'] ? 'alert-success' : 'alert-danger' ?> alert-dismissible fade show" role="alert">
+            <?= $exclusao['mensagem'] ?>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        <?php endif; ?>
 
         <div class="card shadow">
           <div class="card-header bg-primary text-white">
@@ -44,33 +49,33 @@
                 </thead>
                 <tbody>
                   <!-- Exemplo de linha -->
-                <?php if(!empty($resultados['usuarios']) && is_array($resultados['usuarios'])): ?>
-                  <?php
-                    foreach($resultados['usuarios'] as $usuario):
-                  ?>
+                  <?php if (!empty($resultados['usuarios']) && is_array($resultados['usuarios'])): ?>
+                    <?php
+                    foreach ($resultados['usuarios'] as $usuario):
+                    ?>
+                      <tr>
+                        <td><?= $usuario['nome'] ?></td>
+                        <td><?= $usuario['telefone'] ?></td>
+                        <td><?= $usuario['cpf'] ?></td>
+                        <td><?= $usuario['email'] ?></td>
+                        <td>
+                          <a href="index.php?id_editar=<?= $usuario['id'] ?>" class="btn btn-warning btn-sm">Editar</a>
+                          <a href="lista_usuarios.php?id_excluir=<?= $usuario['id'] ?>" class="btn btn-danger btn-sm">Excluir</a>
+                        </td>
+                      </tr>
+                    <?php endforeach; ?>
+                  <?php else: ?>
                     <tr>
-                      <td><?= $usuario['nome']?></td>
-                      <td><?= $usuario['telefone']?></td>
-                      <td><?= $usuario['cpf']?></td>
-                      <td><?= $usuario['email']?></td>
-                      <td>
-                        <a href="index.php?id_editar=<?= $usuario['id']?>" class="btn btn-warning btn-sm">Editar</a>
-                        <a href="lista_usuarios.php?id_excluir=<?= $usuario['id']?>" class="btn btn-danger btn-sm">Excluir</a>
-                      </td>
-                    </tr>
-                  <?php endforeach; ?>
-                <?php else: ?>
-                  <tr>
                       <td colspan="5" class="text-center">Nenhum usuário encontrado</td>
-                  </tr>
-                <?php endif; ?>
+                    </tr>
+                  <?php endif; ?>
                 </tbody>
-                
+
               </table>
               <!-- Botão de ver lista -->
-                <div class="d-grid mt-2">
-                  <a href="index.php" class="btn btn-primary">Voltar</a>
-                </div>
+              <div class="d-grid mt-2">
+                <a href="index.php" class="btn btn-primary">Voltar</a>
+              </div>
             </div>
 
           </div>
@@ -83,4 +88,5 @@
   <!-- Bootstrap JS -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
+
 </html>
