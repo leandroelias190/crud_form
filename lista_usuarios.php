@@ -4,6 +4,7 @@ $resultados = listeUsuarios();
 if (isset($_GET['id_excluir'])) {
   $id = $_GET['id_excluir'];
   $exclusao = excluirUsuario($id);
+  header('Location:lista_usuarios.php');
 }
 ?>
 

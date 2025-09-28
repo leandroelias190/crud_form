@@ -12,8 +12,10 @@
             $conexao->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
             return $conexao;
         } catch (PDOException $e) {
-            // die("Erro de conexão: ".$e->getMessage());
-            return false;
+            return [
+                'sucesso' => false,
+                'mensagem' => 'Erro de conexão.'
+            ];
         }
         
     }
@@ -22,25 +24,27 @@
     {
         try {
 
-            $statement = conexao();
-            $cadastro = $statement->prepare("INSERT into usuarios(nome, telefone, cpf, email) VALUES(?,?,?,?)");
+            $conexao = conexao();
+            $cadastro = $conexao->prepare("INSERT into usuarios(nome, telefone, cpf, email) VALUES(?,?,?,?)");
             $cpf = $_POST['cpf'] ?? '';
             $cpfSomenteNumeros = preg_replace('/\D/', '', $cpf);
 
             if (strlen($cpfSomenteNumeros) !== 11)
             {
                 return [
-                    'sucesso' => true,
+                    'sucesso' => false,
                     'mensagem' => "CPF inválido. Deve conter exatamente 11 números."
                 ];
-                exit;
+            
             }
 
             $cadastro->execute([$nome, $telefone, $cpf, $email]);
             return [
                     'sucesso'=> true,
-                    'mensagem'=> 'Usuário cadastrado com sucesso.'
+                    'mensagem'=> 'Usuário cadastrado com sucesso.',
+                    'id_usuario' => $conexao->lastInsertId()
                    ];
+
         } catch (PDOException $e) {
 
             if ($e -> getCode() == 23000) {
@@ -149,4 +153,25 @@
                 'mensagem' => 'Erro ao deletar:' .$e->getMessage()
             ];
         }
+    }
+
+    function cadastreEndereco($id_usuario, $cep, $cidade, $rua, $numero)
+    {
+
+        try {
+            $conexao = conexao();
+            $statement = $conexao->prepare("INSERT INTO endereco(id_usuario, cep, cidade, rua, numero) VALUES(?,?,?,?,?)");
+            $statement->execute([$id_usuario, $cep, $cidade, $rua, $numero]);
+            return ([
+                'sucesso' => true,
+                'msg' => 'Endereço salvo com sucesso.'
+            ]);
+           
+        } catch (PDOException $e) {
+            return([
+                'sucesso' => false,
+                'msg' => "Algo de errado não está certo."
+            ]);
+        }
+
     }

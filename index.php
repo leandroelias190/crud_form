@@ -25,7 +25,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $cpf = $_POST['cpf'] ?? '';
     $email = $_POST['email'] ?? '';
 
+    $cep = $_POST['cep'] ?? '';
+    $cidade = $_POST['cidade'] ?? '';
+    $rua = $_POST['rua'] ?? '';
+    $numero = $_POST['numero'] ?? '';
+
     $cadastro = cadastre($nome, $telefone, $cpf, $email);
+    $endereco = cadastreEndereco($cadastro['id_usuario'], $cep, $cidade, $rua, $numero );
   }
 }
 
@@ -87,6 +93,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
               <div class="mb-3">
                 <label for="email" class="form-label">E-mail</label>
                 <input type="email" class="form-control" id="email" name="email" value="<?= $dados['email'] ?? '' ?>" placeholder="exemplo@email.com" required>
+              </div>
+
+              <div class="mb-3">
+                <label for="cep" class="form-label">CEP</label>
+                <input type="text" class="form-control" id="cep" name="cep" placeholder="CEP">
+              </div>
+
+              <div>
+                <label for="cidade" class="form-label">Cidade</label>
+                <input type="text" class="form-control" name="cidade" placeholder="Cidade">      
+              </div>
+              <div class="mb-3">
+                <label for="rua" class="form-label">Rua</label>
+                <input type="text" class="form-control" name="rua" placeholder="Rua">
+              </div>
+
+              <div class="mb-3">
+                <label for="numero" class="form-label">Numero</label>
+                <input type="text" class="form-control" name="numero" placeholder="numero">
               </div>
 
               <!-- Botão -->
