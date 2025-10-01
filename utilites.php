@@ -67,7 +67,11 @@
     {
         try {
             $statement = conexao();
-            $dados = $statement->query("SELECT * FROM usuarios"); // busca todos os dados da tabela usuários
+            $dados = $statement->query(
+                                        "SELECT u.id, u.nome, u.cpf, u.telefone, u.email,
+                                        e.cep, e.cidade, e.rua, e.numero, e.referencia
+                                        FROM usuarios u LEFT JOIN endereco e ON u.id = e.id_usuario"
+                                    ); 
             $resultados = $dados->fetchAll(PDO::FETCH_ASSOC);
 
             if (count($resultados) > 0) 
@@ -100,7 +104,8 @@
             $statement->execute([$nome, $telefone, $cpf, $email, $id]);
             return [
                 'sucesso' => true,
-                'mensagem' => 'Dados atualizados com sucesso.'
+                'mensagem' => 'Dados atualizados com sucesso.',
+                'id_usuario' => $id
             ];
         } catch (PDOException $e) {
             return [
@@ -111,30 +116,64 @@
   
     }
 
+    // function busqueUsuario($id)
+    // {
+    //     try {
+    //         $conexao = conexao();
+    //         $statement = $conexao->prepare("SELECT * FROM usuarios WHERE id= ?");
+    //         $statement->execute([$id]);
+    //         $usuario = $statement->fetch(PDO::FETCH_ASSOC);
+            
+    //         if ($usuario) 
+    //         {
+    //             return $usuario;
+    //         } else {
+    //             return [
+    //                 'sucesso' => false,
+    //                 'mensagem' => 'Usuário não localizado no banco de dados.'
+    //             ];
+    //         }
+            
+    //     } catch (PDOException $e) {
+    //         return[
+    //             'sucesso' => false,
+    //             'mensagem' => 'Erro: '.$e->getMessage()
+    //         ];
+    //     }      
+    // }
+
     function busqueUsuario($id)
     {
         try {
-            $conexao = conexao();
-            $statement = $conexao->prepare("SELECT * FROM usuarios WHERE id= ?");
-            $statement->execute([$id]);
-            $usuario = $statement->fetch(PDO::FETCH_ASSOC);
-            
-            if ($usuario) 
+            $statement = conexao();
+            $dados = $statement->prepare(
+                                        "SELECT u.id, u.nome, u.cpf, u.telefone, u.email,
+                                        e.cep, e.cidade, e.rua, e.numero, e.referencia
+                                        FROM usuarios u LEFT JOIN endereco e ON u.id = e.id_usuario WHERE u.id = ?"
+                                    ); 
+            $dados->execute([$id]);
+            $resultados = $dados->fetch(PDO::FETCH_ASSOC);
+
+            if (count($resultados) > 0) 
             {
-                return $usuario;
+                return [
+                        'sucesso'=> true,
+                        'usuarios'=> $resultados
+                       ];
             } else {
                 return [
                     'sucesso' => false,
-                    'mensagem' => 'Usuário não localizado no banco de dados.'
+                    'erro' => 'Não há usuários cadastrados.'
                 ];
             }
             
+
         } catch (PDOException $e) {
             return[
                 'sucesso' => false,
-                'mensagem' => 'Erro: '.$e->getMessage()
+                'Erro'=> 'Falha ao listar usuários: '.$e->getMessage()
             ];
-        }      
+        }
     }
 
     function excluirUsuario($id)
@@ -155,13 +194,13 @@
         }
     }
 
-    function cadastreEndereco($id_usuario, $cep, $cidade, $rua, $numero)
+    function cadastreEndereco($id_usuario, $cep, $cidade, $rua, $numero, $referencia)
     {
 
         try {
             $conexao = conexao();
-            $statement = $conexao->prepare("INSERT INTO endereco(id_usuario, cep, cidade, rua, numero) VALUES(?,?,?,?,?)");
-            $statement->execute([$id_usuario, $cep, $cidade, $rua, $numero]);
+            $statement = $conexao->prepare("INSERT INTO endereco(id_usuario, cep, cidade, rua, numero, referencia) VALUES(?,?,?,?,?,?)");
+            $statement->execute([$id_usuario, $cep, $cidade, $rua, $numero, $referencia]);
             return ([
                 'sucesso' => true,
                 'msg' => 'Endereço salvo com sucesso.'
@@ -174,4 +213,22 @@
             ]);
         }
 
+    }
+
+    function editeEndereco($id_usuario, $cep, $cidade, $rua, $numero, $referencia) {
+        try {
+            $conexao = conexao();
+            $statement = $conexao->prepare("UPDATE endereco SET cep = ?, cidade = ?, rua = ?, numero = ?, referencia = ? WHERE id_usuario = ?");
+            $statement->execute([$cep, $cidade, $rua, $numero, $referencia, $id_usuario]);
+            return([
+                'sucesso' => true,
+                'msg'=> 'Endereço alterado com sucesso.'
+            ]);
+          
+        } catch (PDOException $ex) {
+            return ([
+                'sucesso' => false,
+                'msg' => 'Erro de conexão com o banco de dados.'
+            ]);
+        }
     }

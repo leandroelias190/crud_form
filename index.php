@@ -17,7 +17,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $telefone = $_POST['telefone'] ?? '';
     $cpf = $_POST['cpf'] ?? '';
     $email = $_POST['email'] ?? '';
+
+    $cep = $_POST['cep'] ?? '';
+    $cidade = $_POST['cidade'] ?? '';
+    $rua = $_POST['rua'] ?? '';
+    $numero = $_POST['numero'] ?? '';
+    $referencia = $_POST['referencia'] ?? '';
+
     $cadastro = editeUsuario($id_up, $nome, $telefone, $cpf, $email);
+    
+    $endereco = editeEndereco($id_up,$cep, $cidade, $rua, $numero, $referencia);
   } else {
     // Cadastro
     $nome = $_POST['nome'] ?? '';
@@ -29,9 +38,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $cidade = $_POST['cidade'] ?? '';
     $rua = $_POST['rua'] ?? '';
     $numero = $_POST['numero'] ?? '';
+    $referencia = $_POST['referencia'] ?? '';
 
     $cadastro = cadastre($nome, $telefone, $cpf, $email);
-    $endereco = cadastreEndereco($cadastro['id_usuario'], $cep, $cidade, $rua, $numero );
+    $endereco = cadastreEndereco($cadastro['id_usuario'], $cep, $cidade, $rua, $numero, $referencia);
   }
 }
 
@@ -70,48 +80,54 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           <div class="card-body">
 
             <form method="POST" action="index.php">
-              <input type="hidden" name="id" value="<?= $dados['id'] ?? '' ?>">
+              
+              <input type="hidden" name="id" value="<?= $dados['usuarios']['id'] ?? '' ?>">
               <!-- Nome -->
               <div class="mb-3">
                 <label for="nome" class="form-label">Nome de Usuário</label>
-                <input type="text" class="form-control" id="nome" name="nome" value="<?= $dados['nome'] ?? '' ?>" placeholder="Informe seu nome" required>
+                <input type="text" class="form-control" id="nome" name="nome" value="<?= $dados['usuarios']['nome'] ?? '' ?>" placeholder="Informe seu nome" required>
               </div>
 
               <!-- Telefone -->
               <div class="mb-3">
                 <label for="telefone" class="form-label">Telefone</label>
-                <input type="tel" class="form-control" id="telefone" name="telefone" value="<?= $dados['telefone'] ?? '' ?>" placeholder="(99) 99999-9999" required>
+                <input type="tel" class="form-control" id="telefone" name="telefone" value="<?= $dados['usuarios']['telefone'] ?? '' ?>" placeholder="(99) 99999-9999" required>
               </div>
 
               <!-- CPF -->
               <div class="mb-3">
                 <label for="cpf" class="form-label">CPF</label>
-                <input type="text" class="form-control" id="cpf" name="cpf" value="<?= $dados['cpf'] ?? '' ?>" placeholder="000.000.000-00" min="11" maxlength="11">
+                <input type="text" class="form-control" id="cpf" name="cpf" value="<?= $dados['usuarios']['cpf'] ?? '' ?>" placeholder="000.000.000-00" min="11" maxlength="11">
               </div>
 
               <!-- Email -->
               <div class="mb-3">
                 <label for="email" class="form-label">E-mail</label>
-                <input type="email" class="form-control" id="email" name="email" value="<?= $dados['email'] ?? '' ?>" placeholder="exemplo@email.com" required>
+                <input type="email" class="form-control" id="email" name="email" value="<?= $dados['usuarios']['email'] ?? '' ?>" placeholder="exemplo@email.com" required>
               </div>
 
               <div class="mb-3">
                 <label for="cep" class="form-label">CEP</label>
-                <input type="text" class="form-control" id="cep" name="cep" placeholder="CEP">
+                <input type="text" class="form-control" id="cep" name="cep" value="<?= $dados['usuarios']['cep'] ?? '' ?>" placeholder="CEP">
               </div>
 
               <div>
                 <label for="cidade" class="form-label">Cidade</label>
-                <input type="text" class="form-control" name="cidade" placeholder="Cidade">      
+                <input type="text" class="form-control" name="cidade" value="<?= $dados['usuarios']['cidade'] ?? '' ?>" placeholder="Cidade">      
               </div>
               <div class="mb-3">
                 <label for="rua" class="form-label">Rua</label>
-                <input type="text" class="form-control" name="rua" placeholder="Rua">
+                <input type="text" class="form-control" name="rua" value="<?= $dados['usuarios']['rua'] ?? '' ?>" placeholder="Rua">
               </div>
 
               <div class="mb-3">
-                <label for="numero" class="form-label">Numero</label>
-                <input type="text" class="form-control" name="numero" placeholder="numero">
+                <label for="numero" class="form-label">Número</label>
+                <input type="text" class="form-control" name="numero" value="<?= $dados['usuarios']['numero'] ?? '' ?>" placeholder="numero">
+              </div>
+
+              <div class="mb-3">
+                <label for="referncia" class="form-label">Referência</label>
+                <input type="text" class="form-control" name="referencia" value="<?= $dados['usuarios']['referencia'] ?? '' ?>" placeholder="Referência">
               </div>
 
               <!-- Botão -->
