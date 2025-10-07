@@ -41,7 +41,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $referencia = $_POST['referencia'] ?? '';
 
     $cadastro = cadastre($nome, $telefone, $cpf, $email);
-    $endereco = cadastreEndereco($cadastro['id_usuario'], $cep, $cidade, $rua, $numero, $referencia);
+    if (isset($cadastro['id_usuario'])) {
+      $endereco = cadastreEndereco($cadastro['id_usuario'], $cep, $cidade, $rua, $numero, $referencia);
+    }
   }
 }
 
